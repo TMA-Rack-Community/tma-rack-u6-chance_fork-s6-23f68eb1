@@ -1,0 +1,10 @@
+state.high = input.clock > 0.5
+state.edge = state.high * (1 - state.prev)
+state.probability = min(1, max(0, param.chance + input.cv * param.depth))
+state.hit = max(state.probability == 1, random() < 2 * state.probability - 1)
+state.choice = select(state.edge, select(param.flip > 0.5, select(state.hit, 1 - state.choice, state.choice), state.hit), state.choice)
+state.prev = state.high
+out.a = state.high * (1 - state.choice)
+out.b = state.high * state.choice
+out.choice = state.choice
+out.prob = state.probability

@@ -1,0 +1,27 @@
+CHANCE FORK | Probabilistic gate router
+
+Turn one stream of gates into two complementary rhythms. Each rising input gate makes exactly one decision. The selected output stays high for the entire incoming pulse; neither output is high while GATE IN is low.
+
+SOCKETS
+GATE IN: Gate or clock stream (threshold 0.5).
+CHANCE CV: Bipolar probability modulation. Effective probability = CHANCE + CV AMT * CHANCE CV, clamped to 0..1.
+A, B: Exclusive gated copies of the original pulse. Exactly one of A or B is high when GATE IN is high.
+STATE: Held decision as CV. 0 = A, 1 = B. Remains stable between rising edges.
+PROB: Effective probability as a continuous CV from 0 to 1. Useful for watching modulation on a scope; it is not a gate.
+
+CONTROLS
+CHANCE: In normal mode, probability of routing a gate to B. 0 = always A, 1 = always B, 0.5 = equal chance over many gates. In FLIP mode, probability of changing route.
+CV AMT: Bipolar modulation depth from -1 to +1 probability units/V. Zero disables CV modulation.
+FLIP: At 0 to 0.5, independent coin toss on each rising gate. Above 0.5, toggle the held route with the set probability, otherwise repeat the previous route. At CHANCE 1 and CV AMT 0, FLIP alternates A and B exactly. At CHANCE 0, FLIP holds the last route. Modes and probability changes are sampled on the next rising gate for routing.
+
+FIRST PATCH
+Load the included CHANCE FORK - Random Percussion demo. Its free-running clock produces sixteenth notes at 116 BPM. Gate A triggers a hat, B a snare, and a clock divider triggers a steady kick on quarter notes. All voices are built-in Rack modules. The slow LFO gently changes the probability. Scope A CV shows the held decision; B CV shows the effective probability.
+Start at low monitoring volume. Set CV AMT=0, FLIP=0, then sweep CHANCE from 0 to 1. Switch FLIP above 0.5 and set CHANCE=1; the hat and snare will alternate regularly. At 0.5 the switching is irregular. You can send STATE to a CV-controlled switch or oscillator pitch through an attenuator.
+
+OTHER USES
+- Send A/B into two envelope generators or different percussion triggers.
+- Route a clock into two separate sequencers for interlocking rhythms.
+- Modulate CHANCE CV with an envelope or slow random source to vary the balance.
+
+DETAILS
+The choice is latched per rising edge. There is no new decision if the incoming gate stays high, even if probability changes. Initial route is A on a newly initialised instance. Uses the Rack per-instance pseudo-random generator; results depend on sample rate, timing and instance ID and are not a saved random pattern. No external assets, oversampling or native code required.
